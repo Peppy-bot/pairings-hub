@@ -44,7 +44,7 @@ jobs:
   # release build waits for nothing.
   wait-for-peppy:
     name: Wait for the peppy dev build
-    # The smallest RunsOn runner, 1 vCPU: the job only looks for the build.
+    # The smallest RunsOn runner, ci-small: the job only looks for the build.
     runs-on: runs-on=${{ github.run_id }}/runner=ci-small${{ fromJSON(github.run_attempt) >= 3 && '/spot=false' || '' }}  # custom Peppy AMI
     # The action stops its wait after 20 minutes.
     timeout-minutes: 25
