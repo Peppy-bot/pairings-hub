@@ -6,6 +6,7 @@
     description: [
       "The exclusive control conversation between one leader instance and one gripper, as a pairing: the leader streams the desired opening and the follower, the gripper, streams its measured opening and grip effort back, both directions scoped to the pair.",
       "Opening is a fraction of full travel (0 = closed, 1 = fully open), mechanism-independent: prismatic parallel jaws and revolute pinch fingers report the same quantity.",
+      "A leader streams from each setpoint that arrives until more than 0.25 s pass with no setpoint, on the clock the follower's instance reads, the simulation clock in a simulation, so a leader sends a setpoint more often than every 0.25 s while it drives. A follower that several leaders lead follows one of them at a time, and tells each, in gripper_states, whether it follows it.",
     ],
   },
   roles: ["leader", "follower"],
@@ -29,7 +30,7 @@
     {
       emitted_by: "follower",
       name: "gripper_states",
-      description: "The opening that the follower measures, its grip effort, and the effort ceiling that it applies.",
+      description: "The opening that the follower measures, its grip effort, the effort ceiling that it applies, and whether the follower follows the leader.",
       // High-frequency stream where only the latest state matters;
       // occasional drops are acceptable.
       qos_profile: "sensor_data",
@@ -44,6 +45,14 @@
           $type: "f64",
           $description: "Active effort ceiling (magnitude, same unit as effort): the largest effort that this follower exerts. 0 = no effort control.",
         },
+        leader: {
+          $type: "object",
+          $optional: true,
+          $description: "The leader that the follower follows, present while follow_state is other_leader.",
+          instance: { $type: "string", $description: "The leader's instance." },
+          core_node: { $type: "string", $description: "The core node hosting the leader's instance." },
+        },
+        follow_state: { $type: "string", $enum: ["following", "follower_goal", "other_leader"], $description: "Whether the follower follows the leader, the first of these that holds: other_leader while the follower follows another leader, which leader names; follower_goal while a goal of the follower's node holds the device; following otherwise, when the follower follows the leader or would follow its next setpoint." },
       },
     },
   ],

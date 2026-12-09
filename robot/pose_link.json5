@@ -7,6 +7,7 @@
       "The exclusive Cartesian control conversation between one leader instance and one device's end-effector, as a pairing: the leader streams the desired pose and the follower streams its measured pose back, both directions scoped to the pair.",
       "A joint vector is not a pose; it has its own joint_link pairing.",
       "Pose conventions, identical in both directions: each message is a pose of the follower's end-effector with its frame and its timestamp, position in meters, [x, y, z], and orientation a unit quaternion [x, y, z, w], scalar last. pose_states gives the follower's robot frame, the robot frame of transforms, and a setpoint with no frame lies in it. Timestamps are on the clock of transforms, which the follower's instance reads, the simulation clock in a simulation. The follower places each setpoint by its tree at its timestamp, as transforms defines a lookup: a setpoint in the robot frame names where the robot frame stood at its timestamp. A setpoint with no timestamp is placed by the latest transforms when the follower takes it; a setpoint in the robot frame with no timestamp names where the robot frame stands then. A leader that means a pose relative to the robot frame as it stands leaves the timestamp out, and so does a leader whose clock is not the clock of transforms. A setpoint that the follower cannot place, and one whose orientation's squared norm lies 0.01 or more from 1, the tolerance of tf2's buffer that transforms names, count as no setpoint: the follower drops them, and normalizes each orientation it takes. The end-effector link and the kinematic chain are fixed properties of the follower.",
+      "A leader streams from each setpoint that arrives until more than 0.25 s pass with no setpoint, on the clock of transforms, so a leader sends a setpoint more often than every 0.25 s while it drives. A follower that several leaders lead follows one of them at a time, and tells each, in pose_states, whether it follows it.",
     ],
   },
   roles: ["leader", "follower"],
@@ -28,7 +29,7 @@
     {
       emitted_by: "follower",
       name: "pose_states",
-      description: "The end-effector pose that the follower measures, in frame, its robot frame, at timestamp, the time of the measurement.",
+      description: "The end-effector pose that the follower measures, in frame, its robot frame, at timestamp, the time of the measurement; and whether the follower follows the leader.",
       // High-frequency stream where only the latest state matters;
       // occasional drops are acceptable.
       qos_profile: "sensor_data",
@@ -37,6 +38,14 @@
         timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
         position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
         orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+        leader: {
+          $type: "object",
+          $optional: true,
+          $description: "The leader that the follower follows, present while follow_state is other_leader.",
+          instance: { $type: "string", $description: "The leader's instance." },
+          core_node: { $type: "string", $description: "The core node hosting the leader's instance." },
+        },
+        follow_state: { $type: "string", $enum: ["following", "follower_goal", "other_leader"], $description: "Whether the follower follows the leader, the first of these that holds: other_leader while the follower follows another leader, which leader names; follower_goal while a goal of the follower's node holds the device; following otherwise, when the follower follows the leader or would follow its next setpoint." },
       },
     },
   ],
