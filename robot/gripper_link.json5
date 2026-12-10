@@ -6,6 +6,7 @@
     description: [
       "The exclusive control conversation between one leader instance and one gripper, as a pairing: the leader streams the desired opening and the follower, the gripper, streams its measured opening and grip effort back, both directions scoped to the pair.",
       "Opening is a fraction of full travel (0 = closed, 1 = fully open), mechanism-independent: prismatic parallel jaws and revolute pinch fingers report the same quantity.",
+      "A backbone that follows a leader on this pairing holds its gripper in robot_stop's fleet hold, while the stack is halted and while it has no fleet listing: it drops each setpoint, and follows the leader again from its next setpoint once the hold ends.",
     ],
   },
   roles: ["leader", "follower"],
