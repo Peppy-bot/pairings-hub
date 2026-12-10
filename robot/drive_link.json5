@@ -72,7 +72,7 @@
           deadband: { $type: "f64", $description: "The deadband of the turn rate (rad/s)." },
           rest_rate: { $type: "f64", $description: "The largest magnitude of the z of the twist's angular_velocity at which the base counts as at rest (rad/s)." },
         },
-        follow_state: { $type: "string", $enum: ["following", "fleet_hold", "base_mode", "base_silence", "robot_stop", "follower_goal"], $description: "Whether the follower follows the leader, the first of these that holds: fleet_hold while robot_stop's fleet hold holds the base; base_mode while the mode holds the base; base_silence while a silence holds the base; robot_stop while a robot stop holds the base; follower_goal while a goal of the follower's node holds the base; following otherwise, when the follower follows the leader or would follow its next setpoint." },
+        follow_state: { $type: "string", $enum: ["following", "fleet_hold", "base_mode", "base_silence", "robot_stop", "follower_goal"], $description: "Whether the follower follows the leader, the first of these that holds: fleet_hold while the stack is halted, or the base's node has no fleet listing: `peppy fleet list` tells which; base_mode while the mode holds the base; base_silence while a silence holds the base; robot_stop while a robot stop holds the base; follower_goal while a goal of the follower's node holds the base; following otherwise, when the follower follows the leader or would follow its next setpoint." },
       },
     },
   ],
